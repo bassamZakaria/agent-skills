@@ -13,15 +13,15 @@ Contents:
 
 ## 1. List-section form: config + children slot
 
-**Before**: `ProjectsForm`, `CountriesForm`, `DesignTypesForm`. Each renders the same shell, a disabled internal-name field, a list field and a "hidden item" message. They differ in nouns and limits; one has two extra text fields.
+**Before**: `ArticlesForm`, `AuthorsForm`, `CategoriesForm`. Each renders the same shell, a disabled internal-name field, a list field and a "hidden item" message. They differ in nouns and limits; one has two extra text fields.
 
 **After**:
 
 ```tsx
 export enum ListSectionKind {
-  PROJECT = 'PROJECT',
-  COUNTRY = 'COUNTRY',
-  DESIGN_TYPE = 'DESIGN_TYPE',
+  ARTICLE = 'ARTICLE',
+  AUTHOR = 'AUTHOR',
+  CATEGORY = 'CATEGORY',
 }
 
 interface ListSectionConfig {
@@ -35,9 +35,9 @@ interface ListSectionConfig {
 }
 
 export const LIST_SECTION_CONFIG: Record<ListSectionKind, ListSectionConfig> = {
-  [ListSectionKind.PROJECT]: {internalName: 'Featured Projects', noun: 'project', nounPlural: 'projects', addButtonText: 'Add project', min: 1, max: 9, AddModal: AddProjectsModal},
-  [ListSectionKind.COUNTRY]: {/* ... */},
-  [ListSectionKind.DESIGN_TYPE]: {/* ... */},
+  [ListSectionKind.ARTICLE]: {internalName: 'Featured Articles', noun: 'article', nounPlural: 'articles', addButtonText: 'Add article', min: 1, max: 9, AddModal: AddArticlesModal},
+  [ListSectionKind.AUTHOR]: {/* ... */},
+  [ListSectionKind.CATEGORY]: {/* ... */},
 };
 
 interface ListSectionFormProps<TForm extends FieldValues> {
@@ -65,8 +65,8 @@ export const ListSectionForm = <TForm extends FieldValues>({kind, name, emptyVal
 Each variant shrinks to its differences:
 
 ```tsx
-export const DesignTypesForm = (props: FormProps) => (
-  <ListSectionForm kind={ListSectionKind.DESIGN_TYPE} name="items" emptyValues={emptyCardCarouselForm()} {...props}>
+export const CategoriesForm = (props: FormProps) => (
+  <ListSectionForm kind={ListSectionKind.CATEGORY} name="items" emptyValues={emptyCardCarouselForm()} {...props}>
     <BilingualTextFields enName="titleEn" arName="titleAr" />
     <BilingualTextFields enName="texts.subtitle.en" arName="texts.subtitle.ar" />
   </ListSectionForm>
@@ -77,7 +77,7 @@ What went where: nouns and limits are **data** (config). The two extra fields ar
 
 ## 2. Picker modal: slot for the varying control
 
-**Before**: `AddProjectModal`, `AddCountriesModal`, `AddDesignTypeModal`. Same dialog, same change detection, same max check; only the picker control, the title and the mapping on submit differ.
+**Before**: `AddArticleModal`, `AddAuthorsModal`, `AddCategoryModal`. Same dialog, same change detection, same max check; only the picker control, the title and the mapping on submit differ.
 
 **After**: one modal owns the dialog, the form, the dirty and max logic; the picker is passed in.
 
@@ -134,7 +134,7 @@ When the scripts report a partial overlap (the same 12-line toggle row in four f
 A cast at the point where a variant plugs into the shared component means the shared component lost a type parameter:
 
 ```tsx
-AddModal={AddProjectModal as unknown as ComponentType<ModalProps>}
+AddModal={AddArticleModal as unknown as ComponentType<ModalProps>}
 ```
 
 Give the shared component the item type and the cast goes away:

@@ -1,7 +1,7 @@
 # Project notes template
 
 `frontend-dev` and `frontend-review` are project-agnostic. The facts that differ per repo belong in
-that repo's `CLAUDE.md` (or `AGENTS.md`), where both skills read them in step 2. Copy the sections
+that repo's `CLAUDE.md` (or `AGENTS.md`), where both skills read them before building or reviewing. Copy the sections
 that apply and fill them in.
 
 ```markdown
@@ -18,7 +18,7 @@ that apply and fill them in.
   grep the map before using a name.
 
 ### RTL & i18n
-- RTL route: `/ar/…`; RTL font: `<family>`, applied automatically under `dir="rtl"`
+- RTL route: `<rtl route, e.g. /ar/…>`; RTL font: `<family>`, applied automatically under `dir="rtl"`
 - Interpolation style: `{{var}}` (client) vs `{var}` (server)
 
 ### Commands

@@ -23,8 +23,8 @@ lsof -nP -iTCP -sTCP:LISTEN | grep -iE 'node|next'        # find listening dev s
 lsof -a -p <PID> -d cwd -Fn                                # print that server's working directory
 ```
 
-If none serves your branch, start one in your worktree on a free port (e.g. Next: `npx nx dev
-<project> --port=3020`, or the project's documented dev command), then wait for readiness without a
+If none serves your branch, start one in your worktree on a free port (e.g. `npx next dev -p
+3020`, or the project's documented dev command), then wait for readiness without a
 foreground sleep:
 
 ```bash
@@ -50,8 +50,8 @@ Note: the playwright package is CommonJS — in an ESM script import the default
 
 ## 3. Screenshot at multiple breakpoints + RTL
 
-Always capture **desktop (~1440)**, **mobile (~390)**, and an **RTL** route (`/ar/…`) for
-Arabic-capable apps. Use `deviceScaleFactor: 2` for crisp text, `waitUntil: 'networkidle'`, and
+Always capture **desktop (~1440)**, **mobile (~390)**, and an **RTL** route (e.g. `/ar/…`) for
+apps with an RTL locale. Use `deviceScaleFactor: 2` for crisp text, `waitUntil: 'networkidle'`, and
 scroll the full height first so lazy images/IntersectionObserver content loads:
 
 ```js
@@ -82,13 +82,13 @@ page.on('console', (m) => { if (m.type() !== 'log') warnings.push(`${m.type()}: 
 const data = await page.evaluate(() => {
   const find = (t) => [...document.querySelectorAll('h1,h2,h3,p')]
     .find((e) => e.textContent.trim().toLowerCase() === t.toLowerCase());
-  const section = find('By the Numbers')?.closest('section');
+  const section = find('Pricing')?.closest('section');
   return {
     bg: section && getComputedStyle(section).backgroundColor,           // "is it really dark?"
     iconRendered: !!section?.querySelector('svg'),                       // "did the icon render?"
   };
 });
-// console warnings catch the silent failures — e.g. "Icon: no mapping for 'eco'"
+// console warnings catch the silent failures — e.g. "Icon: no mapping for 'some-icon'"
 ```
 
 A computed `rgb(34,34,34)` settles "dark vs light" definitively; an empty `svg` check + a console
@@ -101,7 +101,7 @@ heading's text and shoot its enclosing `section`:
 
 ```js
 const el = (await page.evaluateHandle((t) => [...document.querySelectorAll('h2,h3')]
-  .find((e) => e.textContent.trim() === t)?.closest('section'), 'Our Pillars')).asElement();
+  .find((e) => e.textContent.trim() === t)?.closest('section'), 'Features')).asElement();
 await el.scrollIntoViewIfNeeded();
 await el.screenshot({ path: 'crop.png' });
 ```

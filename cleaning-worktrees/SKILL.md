@@ -37,8 +37,9 @@ For each non-primary worktree, gather:
 # dirty state
 git -C "$wt" status --porcelain
 
-# commits vs origin/main (NOT vs upstream — upstream can be stale)
-mb=$(git merge-base "$br" origin/main)
+# commits vs the default branch (NOT vs upstream — upstream can be stale)
+base=origin/$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)
+mb=$(git merge-base "$br" "$base")
 git rev-list --count "$mb..$br"
 
 # existing PR (any state)
@@ -51,11 +52,11 @@ gh pr list --head "$br" --state all --json number,state,isDraft,url
 |---|---|---|
 | **Keep branch, add draft PR** | 1+ commits vs main, no PR | commit dirty → push → `gh pr create --draft` |
 | **Keep branch, PR already open** | has OPEN PR | just remove worktree |
-| **Delete branch** | PR MERGED/CLOSED, or 0 commits vs main | remove worktree, then `git branch -d` |
+| **Delete branch** | PR MERGED/CLOSED, or 0 commits vs main **and** no dirty state | remove worktree, then `git branch -d` |
 
 ### 3. Confirm with the user before pushing
 
-Pushing and opening PRs is shared state. Always present the plan (see the table above filled in with real branches) and get explicit approval before `git push` or `gh pr create`. This matches the user's standing rule: local work is free, pushes are not.
+Pushing and opening PRs is shared state. Always present the plan (see the table above filled in with real branches) and get explicit approval before `git push` or `gh pr create`. Local work is free; pushes are not.
 
 ### 4. Commit dirty worktrees
 
@@ -63,7 +64,7 @@ Pushing and opening PRs is shared state. Always present the plan (see the table 
 
 ### 5. Push and draft-PR in parallel
 
-Run the 4 `git push -u` commands concurrently, then the 4 `gh pr create --draft` commands concurrently. Preserve the repo's PR template — fill in Description and Type, leave the rest intact.
+Run the `git push -u` commands concurrently, then the `gh pr create --draft` commands concurrently. Preserve the repo's PR template — fill in its description sections, leave the rest intact.
 
 ### 6. Remove worktrees, then delete branches
 
@@ -93,10 +94,11 @@ git branch          # merged/closed branches gone; open-PR branches remain
 
 ```bash
 # one-liner to audit all worktrees in parallel-readable form
+base=origin/$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)
 for wt in $(git worktree list --porcelain | awk '/^worktree /{print $2}'); do
   br=$(git -C "$wt" branch --show-current)
   dirty=$(git -C "$wt" status --porcelain | wc -l)
-  mb=$(git merge-base "$br" origin/main 2>/dev/null)
+  mb=$(git merge-base "$br" "$base" 2>/dev/null)
   ahead=$(git rev-list --count "$mb..$br" 2>/dev/null)
   pr=$(gh pr list --head "$br" --state all --json number,state --jq '.[0] | "\(.number):\(.state)"' 2>/dev/null)
   printf '%-70s %s  dirty=%s  ahead=%s  pr=%s\n' "$wt" "$br" "$dirty" "$ahead" "${pr:-NONE}"
@@ -105,7 +107,7 @@ done
 
 ## Common Mistakes
 
-- **Relying on `@{u}` ahead counts.** Upstream is often wrong (set to `origin/main` on a branch that never pushed). Always compare against `origin/main` via merge-base.
+- **Relying on `@{u}` ahead counts.** Upstream is often wrong (set to `origin/main` on a branch that never pushed). Always compare against the default branch via merge-base.
 - **`git add -A` for dirty commits.** Picks up cruft. Stage explicit files.
 - **Removing a worktree whose branch has 0 upstream tracking and unique commits.** You'll lose the commits when the local branch is deleted later. Push first.
 - **Skipping the user confirmation step.** Pushing to origin / creating PRs is visible to the team — never assume blanket approval from an earlier "yes".

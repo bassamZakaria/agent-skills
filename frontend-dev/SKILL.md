@@ -1,6 +1,5 @@
 ---
 name: frontend-dev
-version: 1.0.0
 description: >
   Figma-fidelity frontend development workflow for any React/Next web app built on a
   design system (MUI, Chakra, Tailwind-based, or a house library). Use this skill whenever you are turning a
@@ -8,8 +7,8 @@ description: >
   a Figma frame, matching a design, making something responsive or fixing it on mobile, fixing
   spacing/layout/color/typography, or wiring a design-system component — especially when a
   figma.com link or a ticket/story (Jira, Linear, GitHub issue, …) is in play. Trigger it on phrases like "build this screen",
-  "implement this Figma", "make the X page", "match the design", "make it responsive / work on
-  mobile", "the mobile layout is broken", "fix the spacing/colors/font", or any request that
+  "implement this Figma", "make the X page", "match the design", "make it responsive", "the mobile
+  layout is broken", "fix the spacing/colors/font", or any request that
   produces front-end UI. It enforces the loop that keeps UI honest: read the design (both
   breakpoints) and the story → build with design-system tokens → VERIFY IN A REAL BROWSER at
   desktop + mobile + RTL against the design, not just "it typechecks".
@@ -31,6 +30,8 @@ allowed-tools:
   - Edit(./**)
   - Write(./**)
   - Skill
+metadata:
+  version: "1.0.0"
 ---
 
 # Frontend Dev — design-to-code, verified
@@ -73,7 +74,7 @@ and extend it. A new wrapper element or a re-implemented button is a smell; reus
 
 Color and typography come from the **theme**, never raw values:
 
-- **Color:** the theme's color tokens (e.g. `theme.palette.colors.*`) and surface/tone props on
+- **Color:** the theme's color tokens (MUI `theme.palette.*`, CSS variables, the Tailwind config) and surface/tone props on
   layout primitives. Don't eyeball hexes — pull the exact token the design references.
 - **Font:** the typography variants (`<Typography variant="…">` / the project's slugged scale),
   never a hand-set `fontSize`/`fontFamily`. The variant also carries the right family per locale
@@ -93,7 +94,7 @@ below. See "Lean on the official React/Next skills."
 ## 4. Work in isolation
 
 Do the work on a dedicated git worktree/branch, not the current one, so it can't collide with
-other work and is easy to discard. Commit early — these repos can have concurrent agents, and a
+other work and is easy to discard. Commit early — a repo can have concurrent agents, and a
 local commit protects the work even if the worktree is disturbed. Fresh worktrees may need a
 dependency install and a couple of generated files (e.g. `next-env.d.ts`) before they build.
 Removing a worktree can dangle other worktrees' `node_modules` symlinks — reinstall if a build
@@ -105,7 +106,7 @@ This is the step that makes the skill worth invoking. Typecheck + lint cannot se
 broken mobile stack, or an empty icon. Run the app and look at it:
 
 - Screenshot the page/component at **desktop (~1440)** AND **mobile (~390)** widths, and — for any
-  app with Arabic/RTL — at least one **RTL** capture (`/ar/…`). Compare each against the matching
+  app with an RTL locale — at least one **RTL** capture (the app's RTL route, e.g. `/ar/…`). Compare each against the matching
   Figma frame *and* the story's criteria.
 - The shared MCP browser is often locked by another session. When it is, **drive your own headless
   Playwright** instead of giving up. The full playbook (finding Playwright, screenshotting at
@@ -135,8 +136,10 @@ design system, not gospel to paste verbatim.
 bundled check; if any are missing, **show the user its output (it includes the install command) and
 don't silently proceed without them**:
 
+Run it from this skill's directory (paths below are relative to it):
+
 ```bash
-scripts/check-skills.sh vercel-react-best-practices vercel-composition-patterns vercel-react-view-transitions web-design-guidelines vercel-optimize
+bash scripts/check-skills.sh vercel-react-best-practices vercel-composition-patterns vercel-react-view-transitions web-design-guidelines vercel-optimize
 ```
 
 | Skill | Invoke when (step) |
@@ -176,4 +179,4 @@ They install from Vercel's official set (MIT) — `npx skills add https://github
   host repo's `CLAUDE.md`, so this skill stays project-agnostic.
 - [scripts/screenshot.mjs](scripts/screenshot.mjs) — drop-in headless screenshotter
   (`node screenshot.mjs <url> [--out dir] [--widths 1440,390]`); also handles RTL when you point it
-  at the `/ar/…` route.
+  at the app's RTL route.

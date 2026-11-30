@@ -13,6 +13,7 @@ set -uo pipefail
 SEARCH_DIRS=(
   "$HOME/.claude/skills"
   "$HOME/.agents/skills"
+  "$HOME/.codex/skills"
   "${CLAUDE_PROJECT_DIR:-.}/.claude/skills"
   ".claude/skills"
 )

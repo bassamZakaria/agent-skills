@@ -1,6 +1,5 @@
 ---
 name: frontend-review
-version: 1.0.0
 description: >
   Review frontend / UI pull requests for BOTH code quality AND design fidelity. Use this whenever
   the change under review is visual — "review this frontend PR", "does this match the design?",
@@ -27,6 +26,8 @@ allowed-tools:
   - Bash(lsof *)
   - Bash(curl *)
   - Read(./**)
+metadata:
+  version: "1.0.0"
 ---
 
 # Frontend Review — code quality + design fidelity
@@ -42,8 +43,10 @@ review covers both.
 `frontend-dev` is required — run the bundled check and, if it's missing, **show the user its output
 (it includes the install command) and stop** rather than half-running:
 
+Run it from this skill's directory:
+
 ```bash
-scripts/check-skills.sh frontend-dev
+bash scripts/check-skills.sh frontend-dev
 ```
 
 `frontend-dev` installs from this repo (`./install.sh frontend-dev`) and runs its own check for the
@@ -61,7 +64,7 @@ Vercel React/Next skills it uses.
 
 ## 1. Code review for quality, security, and requirements
 
-If a PR/code-review skill is installed (e.g. `pr-review`, `code-review`, `security-review`), invoke
+If a PR/code-review skill is installed (e.g. `code-review`, `security-review`), invoke
 it on the PR/branch and pass the story/Figma links. Otherwise do the pass yourself: read the full
 diff plus the files it touches, check correctness, security, and each acceptance criterion, and
 check the code against the host repo's `CLAUDE.md` rules. Capture the findings — you'll merge them
@@ -76,7 +79,7 @@ Get the PR's UI running and look at it, the same way the `frontend-dev` skill ve
   and start the dev server on a free port. Bind the port to the checkout (`lsof -a -p <pid> -d cwd
   -Fn`) so you're sure you're looking at *this* branch.
 - **Screenshot every changed screen** at **desktop (~1440)**, **mobile (~390)**, and — for any
-  Arabic/RTL app — an **RTL** route (`/ar/…`). Use the bundled
+  app with an RTL locale — its **RTL** route (e.g. `/ar/…`). Use the bundled
   [scripts/screenshot.mjs](scripts/screenshot.mjs); the shared MCP browser is often locked, so it
   drives its own headless Playwright. Read each PNG back and compare to the matching Figma frame
   *and* the story's criteria. Check **both** breakpoints — the defect is almost always on the one

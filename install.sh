@@ -12,10 +12,11 @@ SKILLS=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --copy) MODE=copy ;;
-    --target) TARGET="$2"; shift ;;
+    --target) [ $# -ge 2 ] || { echo "error: --target needs a directory" >&2; exit 1; }; TARGET="$2"; shift ;;
+    --target=*) TARGET="${1#--target=}" ;;
     --no-agents) AGENTS=0 ;;
     -h|--help) sed -n 2,3p "$0"; exit 0 ;;
-    *) SKILLS+=("$1") ;;
+    *) SKILLS+=("${1%/}") ;;
   esac
   shift
 done
@@ -35,9 +36,15 @@ place() {
   echo "ok    $dest"
 }
 
-mkdir -p "$TARGET/skills"
 for s in "${SKILLS[@]}"; do
   [ -f "$REPO/$s/SKILL.md" ] || { echo "error: no skill named '$s'" >&2; exit 1; }
+done
+if printf '%s\n' "${SKILLS[@]}" | grep -qx frontend-review && ! printf '%s\n' "${SKILLS[@]}" | grep -qx frontend-dev; then
+  SKILLS+=(frontend-dev)
+fi
+
+mkdir -p "$TARGET/skills"
+for s in "${SKILLS[@]}"; do
   place "$REPO/$s" "$TARGET/skills/$s"
 done
 

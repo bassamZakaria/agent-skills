@@ -11,8 +11,8 @@
  *
  * Captures a full-page PNG per width (default 1440 desktop + 390 mobile), at
  * deviceScaleFactor 2, after scrolling the full height so lazy / IntersectionObserver
- * content loads. Point it at an /ar/... route to capture RTL. Resolves Playwright from
- * the repo's node_modules or the npx cache; falls back to `npx playwright` if needed.
+ * content loads. Point it at the app's RTL route to capture RTL. Resolves Playwright from
+ * the repo's node_modules or the npx cache; errors with an install hint if neither has it.
  */
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';

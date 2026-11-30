@@ -2,14 +2,10 @@
 name: pr
 description: "Use when writing or rewriting a pull request description: opening a PR, filling a PR template, \"write the PR body\", \"describe this diff\". Produces a body a reviewer can read fast: what changed and why, a visual of the change (call tree, file tree, Mermaid, focused diff), the evidence it works, and the merge dangers a reviewer must check."
 metadata:
-  credits:
-    skill: show-me
-    author: Dex Horthy
-    organisation: Humanlayer
-    url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
+  credits: "Summary section adapted from the show-me skill by Dex Horthy (HumanLayer), MIT: https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Use this template for writing the PR body:
+Use this template for writing the PR body. If the repo has a PR template, keep its sections and fit these into it:
 
 ```markdown
 ## Summary
@@ -34,7 +30,7 @@ Use this template for writing the PR body:
 
 ## Sections
 
-Skip all preambles and keep prose brief. Use the user's domain language from `GLOSSARY.md`.
+Skip all preambles and keep prose brief. Use the project's domain language (from `GLOSSARY.md` if the repo has one).
 
 ### Summary
 

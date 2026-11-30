@@ -5,7 +5,7 @@ description: Catches duplicated components and hooks by comparing changed files 
 
 # Component reuse review
 
-Reviewers and builders both look at the diff. Duplication lives in the gap between the diff and the files it never touched: a new `FeaturedDesignTypeForm` reads fine on its own and only looks wrong next to the `CountriesForm` that was already there. This skill closes that gap with two scripts and a fixed way of turning what they find into one composed component.
+Reviewers and builders both look at the diff. Duplication lives in the gap between the diff and the files it never touched: a new `FeaturedCategoryForm` reads fine on its own and only looks wrong next to the `AuthorsForm` that was already there. This skill closes that gap with two scripts and a fixed way of turning what they find into one composed component.
 
 It answers three questions:
 
@@ -23,7 +23,7 @@ It answers three questions:
 From the repository (or worktree) that has the change checked out:
 
 ```bash
-python3 ~/.claude/skills/component-reuse-review/scripts/find_clones.py --base <base-ref>
+python3 <this skill's directory>/scripts/find_clones.py --base <base-ref>
 ```
 
 `--base` is the branch the PR targets (for example `origin/main`); omit it to auto-detect. The script runs `jscpd` over the whole source root of each changed package, in an exact pass and a renamed-plus-structural pass, drops import lines and declaration-only files (enums, constants, types), and prints:
@@ -38,7 +38,7 @@ The numbers are leads. A score says two files share a shape; only reading them s
 ## Step 2: find reverted fixes
 
 ```bash
-python3 ~/.claude/skills/component-reuse-review/scripts/find_reverts.py --base <base-ref>
+python3 <this skill's directory>/scripts/find_reverts.py --base <base-ref>
 ```
 
 For every file the branch modified, this replays the base branch's recent commits to that file and reports the ones whose change exists at the merge base but is missing at HEAD. A whole-file match ("byte-identical to its state before <commit>") is near-certain evidence of a bad conflict resolution or a stale copy pasted over a newer file. Exit code 1 means it found something.
@@ -53,7 +53,7 @@ For every cluster and every partial overlap worth acting on, open all the member
 
 | Bucket | What differs | Example | Becomes |
 |---|---|---|---|
-| **Data** | labels, limits, enum members, field names, which picker or mapper to use | "Projects" vs "Countries", max 9 vs max 5 | an entry in a config object |
+| **Data** | labels, limits, enum members, field names, which picker or mapper to use | "Articles" vs "Authors", max 9 vs max 5 | an entry in a config object |
 | **Structure** | one variant renders extra or different elements | one form has two more text fields | a `children` slot or a named slot prop |
 | **Behaviour** | one variant runs different logic | one resolves names with a query, one validates differently | a hook, or a function in the config |
 
@@ -67,7 +67,7 @@ Recommend the smallest structure that removes the copies. Read `references/compo
 
 - **Composition, not a higher-order component.** A wrapper function that returns a component hides props, breaks generic typing and stacks badly. A generic component that takes a config plus `children` does the same job and stays readable.
 - **Data differences go in a typed config object**, one entry per variant, keyed by an existing `enum` (never string literals). The generic component reads the config; variant files shrink to a config entry.
-- **Structural differences go in `children` or a named slot**, never a boolean prop. `hasSubtitle`, `showSpinner`, `isProjects` are the smell: each one is a branch every future variant must think about.
+- **Structural differences go in `children` or a named slot**, never a boolean prop. `hasSubtitle`, `showSpinner`, `isArticles` are the smell: each one is a branch every future variant must think about.
 - **Behavioural differences go in a hook** the variant calls, or a function field on the config. Keep the existing shared hook as the data layer; do not fold view code into it.
 - **Type the seam.** If merging needs `as unknown as` or `as never` to compile, the generic component is missing a type parameter. Fix the type instead of casting.
 - **Extend before adding.** When an existing component almost fits, the recommendation is to widen it (a slot, a config field), not to add a sibling. Name the existing file.
@@ -110,7 +110,7 @@ Before writing a new component, form, modal, section or hook:
 2. Search for siblings by suffix and by imports, in the target folder and one or two levels up:
    ```bash
    ls <feature-folder> | grep -iE "Form|Modal|Editor|Item|Field|Section"
-   grep -rlE "useFieldArray|<Dialog|SectionListField" <feature-root> --include="*.tsx"
+   grep -rlE "useFieldArray|<Dialog|ListField" <feature-root> --include="*.tsx"
    ```
    Search for the building blocks the new file would import; files that import the same set are its siblings.
 3. Read the two closest matches in full.
@@ -119,10 +119,6 @@ Before writing a new component, form, modal, section or hook:
 
 ## Related skills
 
-Installed alongside this one; use them when the task goes beyond this skill's scope:
+External, optional; use it when the task goes beyond this skill's scope:
 
-- `jscpd`: full flag reference for the detector, hotspot summaries, dead-code and health reports.
-- `dry-refactoring`: the generic remove-a-clone workflow for non-component code (functions, constants, modules).
-- `dry`: whole-codebase audit across UI, database schema and workflow logic.
-- `reviewing-duplication`: jsinspect-based detection and grep patterns, as a fallback when jscpd is unavailable.
-- `vercel-composition-patterns`: detailed compound-component and context patterns for shaping the merged component.
+- `vercel-composition-patterns` (`npx skills add https://github.com/vercel-labs/agent-skills --skill vercel-composition-patterns`): detailed compound-component and context patterns for shaping the merged component.

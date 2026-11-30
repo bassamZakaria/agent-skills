@@ -5,7 +5,7 @@ description: Convene a panel of stakeholder agents (company roles from CEO to QA
 
 # Stakeholder review
 
-Global stakeholder agents live in `~/.claude/agents/`. A project may define its
+Global stakeholder agents live in the agents directory (`~/.claude/agents/` for Claude Code; this repo's `install.sh` puts them there). A project may define its
 own agents with the same names in `<repo>/.claude/agents/`; those take
 precedence and should be preferred.
 
@@ -50,6 +50,15 @@ stakeholders (domain experts, industry client personas) that fit the subject.
 
 ## Panel presets
 
-<!-- TODO(user): define which roles sit on the panel for each review type. -->
+Use the preset that fits the subject, then add project-specific stakeholders that apply:
 
-If no preset matches and the user named no roles, ask which panel to convene.
+| Subject | Panel |
+|---|---|
+| UI change / screen | `product-manager`, `designer`, `ux-writer`, `a11y-specialist`, `frontend-engineer`, `qa-engineer`, `client-end-user`, `client-new-user` |
+| Backend / API change | `tech-lead`, `backend-engineer`, `security-engineer`, `performance-engineer`, `sre-devops`, `qa-engineer` |
+| Spec / new feature idea | `ceo-founder`, `product-manager`, `ux-researcher`, `tech-lead`, `sales`, `customer-success`, `client-decision-maker`, `client-power-user` |
+| Release | `delivery-manager`, `qa-engineer`, `sre-devops`, `support-agent`, `customer-success`, `marketing` |
+| Pricing / billing | `cfo`, `ceo-founder`, `legal-compliance`, `sales`, `client-decision-maker` |
+| Data / privacy | `legal-compliance`, `security-engineer`, `data-analyst`, `client-it-admin` |
+
+If no preset fits and the user named no roles, ask which panel to convene.
