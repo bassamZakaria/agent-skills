@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Usage: ./install.sh [--copy] [--target DIR] [--no-agents] [skill ...]
+#        ./install.sh --pack NAME PROJECT_DIR
 # Links (or copies) skills into ~/.claude/skills and the stakeholder agents into ~/.claude/agents.
+# --pack copies a persona pack (personas/NAME) into PROJECT_DIR/.claude/agents, keeping existing files.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
@@ -8,6 +10,7 @@ TARGET="$HOME/.claude"
 MODE=link
 AGENTS=1
 SKILLS=()
+PACK=
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -15,11 +18,23 @@ while [ $# -gt 0 ]; do
     --target) [ $# -ge 2 ] || { echo "error: --target needs a directory" >&2; exit 1; }; TARGET="$2"; shift ;;
     --target=*) TARGET="${1#--target=}" ;;
     --no-agents) AGENTS=0 ;;
-    -h|--help) sed -n 2,3p "$0"; exit 0 ;;
+    --pack) [ $# -ge 3 ] || { echo "error: --pack needs NAME and PROJECT_DIR" >&2; exit 1; }; PACK="${2%/}"; PROJECT="$3"; shift 2 ;;
+    -h|--help) sed -n 2,5p "$0"; exit 0 ;;
     *) SKILLS+=("${1%/}") ;;
   esac
   shift
 done
+
+if [ -n "$PACK" ]; then
+  [ -d "$REPO/personas/$PACK" ] || { echo "error: no persona pack '$PACK' (have: $(ls "$REPO/personas" | tr '\n' ' '))" >&2; exit 1; }
+  [ -d "$PROJECT" ] || { echo "error: no project directory '$PROJECT'" >&2; exit 1; }
+  mkdir -p "$PROJECT/.claude/agents"
+  for a in "$REPO/personas/$PACK"/*.md; do
+    dest="$PROJECT/.claude/agents/$(basename "$a")"
+    if [ -e "$dest" ]; then echo "skip  $dest (exists)" >&2; else cp "$a" "$dest"; echo "ok    $dest"; fi
+  done
+  exit 0
+fi
 
 [ -n "$TARGET" ] || { echo "error: --target needs a directory" >&2; exit 1; }
 
