@@ -96,6 +96,7 @@ git branch          # merged/closed branches gone; open-PR branches remain
 ```bash
 # one-liner to audit all worktrees in parallel-readable form
 base=$(git symbolic-ref --short refs/remotes/origin/HEAD)
+[ -n "$base" ] || { echo "no default branch for origin — stop"; exit 1; }
 for wt in $(git worktree list --porcelain | awk '/^worktree /{print $2}'); do
   br=$(git -C "$wt" branch --show-current)
   dirty=$(git -C "$wt" status --porcelain | wc -l)
