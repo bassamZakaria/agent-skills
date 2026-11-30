@@ -11,6 +11,7 @@ MODE=link
 AGENTS=1
 SKILLS=()
 PACK=
+PACK_MODE=
 PROJECT=
 
 while [ $# -gt 0 ]; do

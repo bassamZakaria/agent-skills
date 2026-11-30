@@ -16,7 +16,6 @@ They follow the [Agent Skills specification](https://agentskills.io/specificatio
 | [`stakeholder-review`](./stakeholder-review/) | Convenes a panel drawn from 33 stakeholder agents (CEO to QA, plus client personas), picked per subject, to review a feature, PR, spec or release independently, then writes up their findings as meeting minutes. The agents ship in [`agents/`](./agents/). |
 | [`pr`](./pr/) | Writes PR descriptions that are fast to review: a summary with a visual of the change, the evidence it works, and the merge dangers. |
 | [`updating-stacked-prs`](./updating-stacked-prs/) | Cascades updates from the root base branch down a chain of stacked PRs, in order. |
-| [`site-feature-audit`](./site-feature-audit/) | Crawls a live web app as a state machine (every route, control, modal, form and API call) and turns the findings into a feature spec, an API inventory and a rebuild backlog. Read-only by default and never evades blocking. |
 | [`cleaning-worktrees`](./cleaning-worktrees/) | Removes git worktrees safely: before any is deleted, its branch must be committed, pushed and have a (draft) PR. Then it deletes local branches whose PRs are merged or closed. |
 
 ## Stakeholder agents and persona packs
@@ -57,7 +56,6 @@ With symlinks, a `git pull` updates the installed skills.
 - `frontend-dev` and `frontend-review` use a Figma MCP server when one is connected. They also read
   the story from a tracker MCP server (Jira, Linear, GitHub), or ask you to paste it.
 - `cleaning-worktrees`, `updating-stacked-prs` and `frontend-review` use an authenticated `gh` CLI.
-- `site-feature-audit` runs a Node + Playwright crawler (`scripts/package.json`).
 - `component-reuse-review` runs `jscpd` via `npx` and needs Python 3.
 
 ## Project-specific notes
