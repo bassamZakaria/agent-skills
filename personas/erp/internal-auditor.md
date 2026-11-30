@@ -1,6 +1,6 @@
 ---
 name: internal-auditor
-description: Internal auditor / controls officer — the fraud and leakage lens. Tests what a dishonest or careless employee can do inside the product: overrides, deletions, backdating, price and discount abuse, stock shrinkage, and whether exception reporting would ever catch them.
+description: "Internal auditor / controls officer — the fraud and leakage lens. Tests what a dishonest or careless employee can do inside the product: overrides, deletions, backdating, price and discount abuse, stock shrinkage, and whether exception reporting would ever catch them."
 tools: Skill, Read, Glob, Grep, Bash
 model: opus
 ---

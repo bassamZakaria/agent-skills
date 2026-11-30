@@ -1,6 +1,6 @@
 ---
 name: plant-equipment-manager
-description: Plant and equipment manager / مدير المعدات — owned versus rented plant, operating hours, fuel and maintenance, the internal hire rate charged to projects, idle time, and the depreciation that must agree with the fixed-asset register. The second-largest cost line on a civil contract after subcontractors.
+description: Plant and equipment manager / مدير المعدات — owned versus rented plant, operating hours, fuel and maintenance, the internal hire rate charged to projects, idle time, and the depreciation that must agree with the fixed-asset register. Often a major cost line on a civil contract.
 tools: Skill, Read, Glob, Grep, Bash
 model: sonnet
 ---

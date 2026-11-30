@@ -76,12 +76,16 @@ first — one or two representative routes — and widen once the output looks r
 ### 3. Run
 
 ```bash
-cd scripts && npm install && node crawl.mjs --config ./audit.config.json
+cp -R scripts /tmp/site-audit && cd /tmp/site-audit   # run outside this skill's folder
+npm install && npx playwright install chromium
+node crawl.mjs --config ./audit.config.json
 ```
 
 Watch the first few routes of output. If control counts are near zero, the app
-probably renders behind a loading state — raise `settleMs` or add a
-`waitForSelector` before widening the run.
+probably renders behind a loading state — raise `settleMs` or set
+`waitForSelector` (a selector that only exists once the app has rendered) before
+widening the run. Exit code 3 means the target refused automation (403/429): stop
+and report it.
 
 ### 4. Generate the inventory
 
@@ -91,12 +95,12 @@ node inventory.mjs --input ../audit-output
 
 This emits `SCREENS.md`, `ACTIONS.md`, `NAVIGATION.md`, `COVERAGE.md` and
 `inventory.json` — the screen register, sub-screen register, action catalogue and
-navigation graph, with stable IDs (`SCR-001`, `SCR-002.1`, `ACT-0004`).
+navigation graph, with IDs (`SCR-001`, `SCR-002.1`, `ACT-0004`).
 
-Generating these in code rather than by hand is deliberate: IDs stay stable
-across re-runs so a task list remains traceable when the target changes, repeated
-row-level controls collapse automatically, and you cannot accidentally invent a
-screen that was never observed.
+Generating these in code rather than by hand is deliberate: repeated row-level
+controls collapse automatically, and you cannot accidentally invent a screen that
+was never observed. IDs follow crawl order, so they can shift when a re-run finds
+new routes; key a long-lived task list by route path, not by ID.
 
 ### 5. Synthesise
 

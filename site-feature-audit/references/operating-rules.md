@@ -82,7 +82,7 @@ spec. Do not moralise repeatedly; say it once and be useful.
 
 ## 5. Be a considerate client
 
-- `concurrency: 1` and a real `politenessDelayMs`. You are not in a hurry.
+- A real `politenessDelayMs`. You are not in a hurry.
 - Prefer off-peak hours for the target's timezone on longer runs.
 - Keep `maxRoutes` scoped to what you will actually read. An audit nobody
   synthesises is pure cost to someone else's infrastructure.

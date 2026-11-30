@@ -100,7 +100,7 @@ async function build() {
     screens.push(screen);
     pathToScreen.set(r.pathname, id);
     // Also index the templatised form so navigatedTo can match.
-    pathToScreen.set(r.pathname.replace(/\/\d+/g, '/:id'), id);
+    if (r.key) pathToScreen.set(r.key, id);
   }
 
   // Pass 2 — actions and sub-screens.

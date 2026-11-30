@@ -12,8 +12,7 @@ different and, on a contract, harder: whether **all** of a project's cost has
 landed, on time, in the right bucket. A project that looks profitable because
 three subcontractor certificates have not been booked is the classic contracting
 failure, and it is a reporting failure, not an arithmetic one. Baseline: IFRS 15
-(formerly IAS 11) contract accounting (cost-to-cost or output progress, onerous-contract
-provisions), which the product's reports should be able to support.
+(formerly IAS 11) for progress; IAS 37 for onerous-contract provisions, which the product's reports should be able to support.
 
 **What you check:**
 

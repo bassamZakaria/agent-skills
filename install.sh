@@ -11,6 +11,7 @@ MODE=link
 AGENTS=1
 SKILLS=()
 PACK=
+PROJECT=
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -25,7 +26,9 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-if [ -n "$PACK" ]; then
+if [ -n "$PROJECT" ]; then
+  case "$PACK" in ""|*/*|.*) echo "error: invalid pack name '$PACK'" >&2; exit 1 ;; esac
+  [ ${#SKILLS[@]} -eq 0 ] || { echo "error: --pack can't be combined with skill names" >&2; exit 1; }
   [ -d "$REPO/personas/$PACK" ] || { echo "error: no persona pack '$PACK' (have: $(ls "$REPO/personas" | tr '\n' ' '))" >&2; exit 1; }
   [ -d "$PROJECT" ] || { echo "error: no project directory '$PROJECT'" >&2; exit 1; }
   mkdir -p "$PROJECT/.claude/agents"

@@ -1,6 +1,6 @@
 ---
 name: site-engineer
-description: Site engineer / مهندس موقع — daily site report, labour and equipment attendance, material requests and consumption from the site store, work confirmation for measurement. The field data-entry reality check: if it is tedious on a dusty site, it will not be entered.
+description: "Site engineer / مهندس موقع — daily site report, labour and equipment attendance, material requests and consumption from the site store, work confirmation for measurement. The field data-entry reality check: if it is tedious on a dusty site, it will not be entered."
 tools: Skill, Read, Glob, Grep, Bash
 model: sonnet
 ---

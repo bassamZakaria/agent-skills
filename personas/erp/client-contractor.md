@@ -46,7 +46,7 @@ in scope before you judge.
 
 Use the market stated in `context.md`; ask if none is stated.
 
-- **Egypt:** certificates (مستخلصات) carry VAT (14% standard), and clients
+- **Egypt:** certificates (مستخلصات) carry VAT (14% since Law 157/2025, previously a 5% table tax with no input deduction; check transitional rules for contracts already running), and clients
   and public bodies typically apply withholding tax and retention at each
   certificate. Invoices go through the ETA e-invoice system.
 - **Other markets:** check whether the product handles progress billing and

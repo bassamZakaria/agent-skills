@@ -29,10 +29,10 @@ const DEFAULTS = {
   maxRoutes: 40,
   maxInteractionsPerRoute: 60,
   interactionDepth: 1,
-  concurrency: 1,
   politenessDelayMs: 800,
   navigationTimeoutMs: 30000,
   settleMs: 700,
+  waitForSelector: '',
   viewport: { width: 1440, height: 900 },
   readOnly: true,
   respectRobots: true,
@@ -153,17 +153,52 @@ function robotsAllows(robots, pathname) {
 
 // ------------------------------------------------------- browser plumbing ----
 
+class BlockedError extends Error {}
+
+const BLOCK_STATUSES = new Set([403, 429]);
+let blockedBy = null;
+
+// A blocked audit is a finding: stop the whole run, never route around it.
+function throwIfBlocked() {
+  if (blockedBy) throw new BlockedError(blockedBy);
+}
+
+function assertNotBlocked(resp, where) {
+  const status = resp?.status() ?? 0;
+  if (BLOCK_STATUSES.has(status)) blockedBy = `${status} on ${where}`;
+  throwIfBlocked();
+  return status;
+}
+
+async function settle(page, cfg) {
+  if (cfg.waitForSelector) await page.waitForSelector(cfg.waitForSelector, { timeout: cfg.navigationTimeoutMs }).catch(() => {});
+  await sleep(cfg.settleMs);
+}
+
 async function makeContext(cfg) {
   const browser = await chromium.launch({ headless: true });
+  let userAgent;
+  if (cfg.userAgentSuffix || cfg.contactNote) {
+    const probe = await browser.newPage();
+    const realUa = await probe.evaluate(() => navigator.userAgent);
+    await probe.close();
+    userAgent = [realUa, cfg.userAgentSuffix, cfg.contactNote].filter(Boolean).join(' ');
+  }
   const context = await browser.newContext({
     viewport: cfg.viewport,
     storageState: cfg.storageStatePath || undefined,
-    userAgent: cfg.userAgentSuffix
-      ? `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 ${cfg.userAgentSuffix}`
-      : undefined,
+    userAgent,
+    // Service workers bypass context.route, so read-only mode needs them off.
+    serviceWorkers: cfg.readOnly ? 'block' : 'allow',
   });
 
   context.setDefaultNavigationTimeout(cfg.navigationTimeoutMs);
+  // goto() throws instead of returning a response for some error pages, so watch navigations directly.
+  context.on('response', (res) => {
+    if (BLOCK_STATUSES.has(res.status()) && res.request().isNavigationRequest()) {
+      blockedBy ??= `${res.status()} on ${new URL(res.url()).pathname}`;
+    }
+  });
 
   const blockedMutations = [];
 
@@ -177,6 +212,11 @@ async function makeContext(cfg) {
         return route.abort();
       }
       return route.continue();
+    });
+
+    await context.routeWebSocket(/.*/, (ws) => {
+      blockedMutations.push({ method: 'WEBSOCKET', url: templatize(new URL(ws.url()).pathname) });
+      ws.close();
     });
 
     // Belt and braces: stop native form submits and navigation prompts.
@@ -491,18 +531,16 @@ async function discoverRoutes(cfg, context, robots) {
 
     try {
       const resp = await page.goto(url.href, { waitUntil: 'domcontentloaded' });
-      await sleep(cfg.settleMs);
-      const status = resp?.status() ?? 0;
+      const status = assertNotBlocked(resp, url.pathname);
+      await settle(page, cfg);
       if (status >= 400) continue;
-      if (status === 403 || status === 429) {
-        console.warn(`  ! ${status} on ${url.pathname} — target is refusing automation. Stopping discovery.`);
-        break;
-      }
       found.set(key, { key, url: url.href, pathname: url.pathname, status });
       const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.href));
       for (const l of links) queue.push(l);
       await sleep(cfg.politenessDelayMs);
     } catch (e) {
+      if (e instanceof BlockedError) throw e;
+      throwIfBlocked();
       console.warn(`  ! could not load ${url.pathname}: ${e.message.split('\n')[0]}`);
     }
   }
@@ -542,8 +580,8 @@ async function sweepRoute(cfg, context, route, outDir) {
     if (m.type() === 'error') result.errors.push({ type: 'console', message: m.text().slice(0, 300) });
   });
 
-  await page.goto(route.url, { waitUntil: 'domcontentloaded' });
-  await sleep(cfg.settleMs);
+  assertNotBlocked(await page.goto(route.url, { waitUntil: 'domcontentloaded' }), route.pathname);
+  await settle(page, cfg);
   result.page = await page.evaluate(EXTRACT_PAGE);
   const baseState = await page.evaluate(EXTRACT_CONTROLS, { root: null });
   const baseLabels = new Set(baseState.controls.map((c) => c.selector));
@@ -584,8 +622,8 @@ async function sweepRoute(cfg, context, route, outDir) {
     };
 
     try {
-      await p.goto(route.url, { waitUntil: 'domcontentloaded' });
-      await sleep(cfg.settleMs);
+      assertNotBlocked(await p.goto(route.url, { waitUntil: 'domcontentloaded' }), route.pathname);
+      await settle(p, cfg);
 
       // Replay the path to the state this control lives in.
       for (const step of item.path) {
@@ -606,7 +644,7 @@ async function sweepRoute(cfg, context, route, outDir) {
       const urlNow = p.url();
       if (urlNow !== urlBefore) {
         record.navigatedTo = templatize(new URL(urlNow).pathname);
-        record.navigatedToUrl = urlNow;
+        record.navigatedToUrl = new URL(urlNow).origin + new URL(urlNow).pathname;
         if (new URL(urlNow).origin === cfg.origin) result.discovered.push(urlNow);
       }
 
@@ -657,6 +695,8 @@ async function sweepRoute(cfg, context, route, outDir) {
         record.screenshot = `screenshots/interaction-${i}.png`;
       }
     } catch (e) {
+      if (e instanceof BlockedError) throw e;
+      throwIfBlocked();
       record.error = e.message.split('\n')[0].slice(0, 200);
     }
 
@@ -731,6 +771,8 @@ async function main() {
     try {
       res = await sweepRoute(cfg, context, route, routeDir);
     } catch (e) {
+      if (e instanceof BlockedError) throw e;
+      throwIfBlocked();
       console.log(`failed (${e.message.split('\n')[0]})`);
       summaries.push({ ...route, slug, failed: e.message.slice(0, 200) });
       continue;
@@ -767,7 +809,7 @@ async function main() {
     allNetwork.push(...res.network);
 
     summaries.push({
-      slug, pathname: route.pathname, title: res.page.title,
+      slug, key: route.key, pathname: route.pathname, title: res.page.title,
       viaInteraction: !!route.viaInteraction,
       controlCount: res.page.controls.length, clicked, overlays, views, nested,
       formCount: res.page.forms.length, errorCount: res.errors.length,
@@ -808,6 +850,10 @@ async function main() {
 }
 
 main().catch((e) => {
+  if (e instanceof BlockedError) {
+    console.error(`\n✗ Target is refusing automation (${e.message}). Stopped. Report this as a finding; do not work around it.`);
+    process.exit(3);
+  }
   console.error('\n✗ Crawl failed:', e.message);
   process.exit(1);
 });

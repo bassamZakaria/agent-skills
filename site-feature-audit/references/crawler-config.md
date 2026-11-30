@@ -19,7 +19,6 @@ Every option, with the ones that actually change outcomes called out.
 | `maxRoutes` | 40 | **The main cost dial.** Start at 5–10 for a pilot. |
 | `maxInteractionsPerRoute` | 60 | Controls clicked per route, in DOM order. |
 | `interactionDepth` | 1 | 1 = click controls on the route. 2 = also click inside overlays that open. Depth 2 multiplies runtime by roughly the average overlay action count. |
-| `concurrency` | 1 | Leave at 1 for third-party targets. |
 
 Rough runtime: `maxRoutes × maxInteractionsPerRoute × (settleMs + politenessDelayMs + ~1.5s)`.
 At defaults that is a multi-hour run. Pilot first.
@@ -29,6 +28,7 @@ At defaults that is a multi-hour run. Pilot first.
 | Option | Default | Notes |
 |---|---|---|
 | `settleMs` | 700 | Wait after navigation and after each click. **Raise this first** if control counts come back near zero — it usually means you are snapshotting a loading skeleton. 1500–2500 is reasonable for heavy SPAs. |
+| `waitForSelector` | `""` | Optional selector to wait for after each navigation (e.g. `main [data-loaded]`), for apps that render behind a loading state. |
 | `politenessDelayMs` | 800 | Pause between requests to the target. |
 | `navigationTimeoutMs` | 30000 | Per-navigation timeout. |
 

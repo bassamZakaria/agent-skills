@@ -28,9 +28,8 @@ delay damages.
    executed, less previous certificates, less advance recovery, less retention,
    less withholding tax, less any material issued to him (خصم قيمة الخامات) and
    any equipment he hired from you. Verify each is posted, not printed.
-4. **Retention against subs.** Held as a liability you owe him, released on your
-   own handover terms, and — critically — usually held *longer* than the client
-   holds yours. A single retention concept that only works on the customer side
+4. **Retention against subs.** Held as a liability you owe him, often tied to your
+   own release terms. A single retention concept that only works on the customer side
    is a half-built feature.
 5. **Withholding tax on his payment.** He is paid net; the withheld amount is
    owed to the authority; he must still read as settled in full. Confirm the

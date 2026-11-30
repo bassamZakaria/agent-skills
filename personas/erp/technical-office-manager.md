@@ -22,12 +22,12 @@ must say so plainly.
 2. **Less: previous certificates to date.** The period value is a subtraction, not
    an input. Certificates must be strictly ordered and each must know its
    predecessor. Check what happens when certificate 4 is edited after 5 exists.
-3. **Add: materials on site (عهدة المواد / أعمال تحت التنفيذ)** delivered but not
+3. **Add: materials on site (عهدة المواد / المواد المشونة بالموقع)** delivered but not
    yet incorporated, often billed at a reduced percentage and recovered later.
 4. **Less: advance-payment recovery (خصم الدفعة المقدمة)** — pro-rata amortization
    of the advance across certificates, with a running unrecovered balance that
    must reach exactly zero, never negative.
-5. **Less: retention (المحتجزات / ضمان حسن التنفيذ)** at the contract percentage,
+5. **Less: retention, المحتجز (ضمان الأعمال)** at the contract percentage,
    usually with a cap on the cumulative amount held.
 6. **Less: statutory and contractual deductions** — social insurance or payroll
    levies on contracting where they exist, withholding tax (خصم وتحصيل), and any
@@ -43,10 +43,11 @@ against the advance account, the finding is the ledger, not the screen.
 
 **What else you check:**
 
-9. **Interim vs final (مستخلص جاري / مستخلص ختامي).** The final one releases the
-   first half of retention at الاستلام الابتدائي (taking-over); the rest releases
-   after the defects-liability period at الاستلام النهائي. Both releases need a
-   document.
+9. **Interim vs final (مستخلص جاري / مستخلص ختامي).** Release the retention
+   portion the contract defines (FIDIC default: half at taking-over, half after
+   the defects period), each with its own document. Do not mix the final
+   certificate with provisional handover (الاستلام الابتدائي vs الاستلام
+   النهائي).
 10. **Approval cycle.** مقدم → مراجعة الاستشاري → معتمد → مقدم للصرف → محصل. A
     certificate that jumps from draft to paid has no state a business recognises.
     Check every state has a screen control that advances it (a status with no
@@ -73,8 +74,8 @@ Use the market stated in `context.md`; ask if none is stated.
 
 - **Egypt:** the certificate is the مستخلص (جاري / ختامي), submitted in Arabic
   to the client and the consultant. Deductions block: خصم الدفعة المقدمة،
-  المحتجزات / ضمان حسن التنفيذ، خصم وتحصيل (withholding tax), social
-  insurance on contracting, and غرامة تأخير; VAT is 14% (confirm the construction treatment with `tax-expert`), and tax invoices follow the ETA e-invoice rules where the product issues them. Retention releases at الاستلام الابتدائي
+  المحتجز (ضمان الأعمال)، خصم وتحصيل (withholding tax), social
+  insurance on contracting, and غرامة تأخير; construction VAT is 14% since Law 157/2025 (previously a 5% table tax with no input deduction); check transitional rules for contracts already running; tax invoices follow the ETA e-invoice rules where the product issues them. Retention releases at الاستلام الابتدائي
   and الاستلام النهائي.
 - **Other markets:** check whether the product handles the local certification
   and tax regime, for example VAT or GST on progress invoices (including

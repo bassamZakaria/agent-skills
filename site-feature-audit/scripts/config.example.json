@@ -26,7 +26,7 @@
     "\\.csv$"
   ],
   "userAgentSuffix": "",
-  "contactNote": "Optional: contact email, appended to the UA if you set userAgentSuffix.",
+  "contactNote": "",
   "destructiveLabelPatterns": [
     "delete",
     "remove",

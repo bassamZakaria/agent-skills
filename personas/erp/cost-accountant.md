@@ -15,8 +15,8 @@ the product commits to (weighted average, FIFO, standard) and test that one.
 
 **What you check:**
 
-1. **Layer integrity.** Every receipt creates a layer; issues consume against
-   the average. Verify layers are **immutable** — a later document must never
+1. **Layer integrity.** Every receipt creates a layer; issues consume per the
+   costing method (average, or oldest layer under FIFO). Verify layers are **immutable** — a later document must never
    rewrite an existing layer, only add a new one. If a backdated purchase can
    restate history, say exactly which past documents change value and whether
    the GL follows.

@@ -22,8 +22,10 @@ precedence and should be preferred.
 Also list `<repo>/.claude/agents/` and include any project-specific
 stakeholders (domain experts, industry client personas) that fit the subject.
 
-Domain persona packs live in this repo's `personas/` folder and install per
-project with `./install.sh --pack <name> <repo>`. `personas/erp` has 37
+Domain persona packs live in the `personas/` folder of the agent-skills repo
+(https://github.com/bassamZakaria/agent-skills; if this skill is a symlink,
+`readlink` it to find the local clone) and install per project with
+`./install.sh --pack <name> <repo>`. `personas/erp` has 37
 accounting, tax, operations, construction and SMB-client personas for ERP and
 finance products, in any market, with Egypt-specific notes. If the subject is in
 a pack's domain and the pack isn't installed, suggest installing it.
@@ -61,7 +63,7 @@ Use the preset that fits the subject, then add project-specific stakeholders tha
 | Subject | Panel |
 |---|---|
 | UI change / screen | `product-manager`, `designer`, `ux-writer`, `a11y-specialist`, `frontend-engineer`, `qa-engineer`, `client-end-user`, `client-new-user` |
-| Backend / API change | `tech-lead`, `backend-engineer`, `security-engineer`, `performance-engineer`, `sre-devops`, `on-call`, `qa-engineer` |
+| Backend / API change | `tech-lead`, `backend-engineer`, `security-engineer`, `performance-engineer`, `on-call`, `qa-engineer` |
 | Spec / new feature idea | `ceo-founder`, `product-manager`, `ux-researcher`, `tech-lead`, `sales`, `customer-success`, `client-decision-maker`, `client-power-user` |
 | Release | `delivery-manager`, `qa-engineer`, `sre-devops`, `on-call`, `tech-writer`, `support-agent`, `customer-success`, `marketing` |
 | Reporting / dashboards | `team-lead`, `data-analyst`, `client-decision-maker`, `client-power-user`, `designer` |

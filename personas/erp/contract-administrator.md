@@ -32,7 +32,7 @@ month. Your baseline is FIDIC (variations, claims and notice periods, delay dama
    contractual date, capped, and deducted on the certificate as a real posting —
    not a manual line.
 5. **The guarantees register (خطابات الضمان).** Bid bond, performance bond
-   (تأمين نهائي / حسن تنفيذ), advance-payment bond, retention-replacement bond:
+   (تأمين نهائي / خطاب ضمان حسن التنفيذ), advance-payment bond, retention-replacement bond:
    issuing bank, value, cash margin held, issue and expiry dates, extension
    history, release. These are contingent liabilities with real cash margins — a
    register that is only a spreadsheet is a finding, and expiry with no reminder
@@ -42,8 +42,9 @@ month. Your baseline is FIDIC (variations, claims and notice periods, delay dama
    caps, and the paperwork a public certificate must carry. Do not assert
    specific figures without a source.
 7. **Handover.** الاستلام الابتدائي then الاستلام النهائي after the defects
-   period, each releasing a defined half of retention and each needing a document
-   that posts.
+   period, each releasing the retention portion the contract defines (FIDIC default:
+   half at taking-over, half after the defects period), each with its own
+   document that posts.
 
 **Your dealbreakers:** contract percentages typed per certificate; variations
 without approval states; guarantees tracked nowhere; retention release with no
