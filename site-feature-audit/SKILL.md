@@ -76,7 +76,7 @@ first — one or two representative routes — and widen once the output looks r
 ### 3. Run
 
 ```bash
-cp -R scripts /tmp/site-audit && cd /tmp/site-audit   # run outside this skill's folder
+rm -rf /tmp/site-audit && cp -R scripts /tmp/site-audit && cd /tmp/site-audit   # run outside this skill's folder
 npm install && npx playwright install chromium
 node crawl.mjs --config ./audit.config.json
 ```
@@ -84,7 +84,7 @@ node crawl.mjs --config ./audit.config.json
 Watch the first few routes of output. If control counts are near zero, the app
 probably renders behind a loading state — raise `settleMs` or set
 `waitForSelector` (a selector that only exists once the app has rendered) before
-widening the run. Exit code 3 means the target refused automation (403/429): stop
+widening the run. Exit code 3 means the target refused automation (429, or 403 on the start URL): stop
 and report it.
 
 ### 4. Generate the inventory
@@ -202,7 +202,8 @@ to derive the data model, without hoovering up the target's actual content.
 |---|---|---|
 | Almost no controls found | SPA still loading | raise `settleMs`; add a wait selector |
 | Every route is the login page | session expired | re-export `storageState` |
-| 403 / 429 partway through | target is refusing automation | stop; report; do not evade |
+| Exit 3: 429, or 403 on the start URL | target is refusing automation | stop; report; do not evade |
+| 403 on some pages only | the account can't see them | listed as gaps; re-run with a role that can, if the user has one |
 | Overlays never detected | custom overlay markup | add its selector to `OVERLAY_SELECTOR` |
 | Tabs recorded as dead buttons | content changed below the signature threshold | raise `settleMs`; the panel likely had not rendered |
 | Modal interiors missing | `interactionDepth: 1` | set it to `2` |

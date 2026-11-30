@@ -155,8 +155,14 @@ function robotsAllows(robots, pathname) {
 
 class BlockedError extends Error {}
 
-const BLOCK_STATUSES = new Set([403, 429]);
 let blockedBy = null;
+let startPath = '/';
+
+// 429 anywhere, or 403 on the start URL, means the target is refusing automation.
+// Any other 403 is a page this account can't see: skip it and report it as a gap.
+function isBlock(status, pathname) {
+  return status === 429 || (status === 403 && pathname === startPath);
+}
 
 // A blocked audit is a finding: stop the whole run, never route around it.
 function throwIfBlocked() {
@@ -165,7 +171,7 @@ function throwIfBlocked() {
 
 function assertNotBlocked(resp, where) {
   const status = resp?.status() ?? 0;
-  if (BLOCK_STATUSES.has(status)) blockedBy = `${status} on ${where}`;
+  if (isBlock(status, where)) blockedBy = `${status} on ${where}`;
   throwIfBlocked();
   return status;
 }
@@ -195,9 +201,10 @@ async function makeContext(cfg) {
   context.setDefaultNavigationTimeout(cfg.navigationTimeoutMs);
   // goto() throws instead of returning a response for some error pages, so watch navigations directly.
   context.on('response', (res) => {
-    if (BLOCK_STATUSES.has(res.status()) && res.request().isNavigationRequest()) {
-      blockedBy ??= `${res.status()} on ${new URL(res.url()).pathname}`;
-    }
+    const frame = res.frame();
+    const url = new URL(res.url());
+    if (!res.request().isNavigationRequest() || frame !== frame.page()?.mainFrame() || url.origin !== cfg.origin) return;
+    if (isBlock(res.status(), url.pathname)) blockedBy ??= `${res.status()} on ${url.pathname}`;
   });
 
   const blockedMutations = [];
@@ -701,6 +708,7 @@ async function sweepRoute(cfg, context, route, outDir) {
     }
 
     result.interactions.push(record);
+    throwIfBlocked();
     network.push(...iNet);
     await p.close();
     await sleep(cfg.politenessDelayMs);
@@ -741,6 +749,7 @@ async function main() {
   const robots = await fetchRobots(cfg);
   if (robots.disallow.length) console.log(`  robots.txt: ${robots.disallow.length} disallow rules honoured`);
 
+  startPath = new URL(cfg.baseUrl).pathname;
   const { browser, context, blockedMutations } = await makeContext(cfg);
 
   console.log('▸ Phase 1 — route discovery');
@@ -820,6 +829,7 @@ async function main() {
   if (frontier.length) {
     console.log(`\n  ! ${frontier.length} discovered routes left unswept (maxRoutes reached)`);
   }
+  throwIfBlocked();
 
   await writeJson(path.join(out, 'api-surface.json'), dedupeNetwork(allNetwork));
   await writeJson(path.join(out, 'blocked-mutations.json'), {
