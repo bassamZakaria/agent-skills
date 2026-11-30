@@ -39,6 +39,7 @@ With symlinks, a `git pull` updates the installed skills.
   missing. Install them with `npx skills add https://github.com/vercel-labs/agent-skills --skill <name>`.
 - `frontend-dev` and `frontend-review` use a Figma MCP server when one is connected. They also read
   the story from a tracker MCP server (Jira, Linear, GitHub), or ask you to paste it.
+- `cleaning-worktrees`, `updating-stacked-prs` and `frontend-review` use an authenticated `gh` CLI.
 - `component-reuse-review` runs `jscpd` via `npx` and needs Python 3.
 
 ## Project-specific notes

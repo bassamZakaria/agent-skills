@@ -19,7 +19,7 @@ Safely decommission a pile of git worktrees without losing work. Every non-prima
 
 ## The Iron Rule
 
-**Never remove a worktree whose branch has unique, unpushed commits without first pushing + opening a PR.** If there is nothing to PR (0 commits vs main, no dirty state), the branch can be deleted outright — there is no work to lose.
+**Never remove a worktree whose branch has unique, unpushed commits without first pushing + opening a PR.** If there is nothing to PR (0 commits vs the default branch, no dirty state), the branch can be deleted outright — there is no work to lose.
 
 ## Workflow
 
@@ -38,7 +38,8 @@ For each non-primary worktree, gather:
 git -C "$wt" status --porcelain
 
 # commits vs the default branch (NOT vs upstream — upstream can be stale)
-base=origin/$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)
+base=$(git symbolic-ref --short refs/remotes/origin/HEAD)   # e.g. origin/main; if empty: git remote set-head origin -a
+[ -n "$base" ] || { echo "no default branch for origin — stop"; exit 1; }
 mb=$(git merge-base "$br" "$base")
 git rev-list --count "$mb..$br"
 
@@ -50,9 +51,9 @@ gh pr list --head "$br" --state all --json number,state,isDraft,url
 
 | Bucket | Criteria | Action |
 |---|---|---|
-| **Keep branch, add draft PR** | 1+ commits vs main, no PR | commit dirty → push → `gh pr create --draft` |
+| **Keep branch, add draft PR** | 1+ commits vs the default branch, no PR | commit dirty → push → `gh pr create --draft` |
 | **Keep branch, PR already open** | has OPEN PR | just remove worktree |
-| **Delete branch** | PR MERGED/CLOSED, or 0 commits vs main **and** no dirty state | remove worktree, then `git branch -d` |
+| **Delete branch** | No dirty state **and** nothing unpushed, **and** either PR MERGED/CLOSED or 0 commits vs the default branch | remove worktree, then `git branch -d` |
 
 ### 3. Confirm with the user before pushing
 
@@ -78,10 +79,10 @@ git worktree remove --force "$wt" # only if clean fails
 Then for merged/closed/empty buckets:
 
 ```bash
-git branch -d "$br" || git branch -D "$br"
+git branch -d "$br"
 ```
 
-`-d` refuses unmerged branches — that's the safety net. Only escalate to `-D` for the CLOSED-not-merged and 0-commit cases you already classified.
+`-d` refuses unmerged branches — that's the safety net. If it refuses, re-check the branch is clean and fully pushed, and ask the user before running `git branch -D`.
 
 ### 7. Sanity check
 
@@ -94,7 +95,7 @@ git branch          # merged/closed branches gone; open-PR branches remain
 
 ```bash
 # one-liner to audit all worktrees in parallel-readable form
-base=origin/$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)
+base=$(git symbolic-ref --short refs/remotes/origin/HEAD)
 for wt in $(git worktree list --porcelain | awk '/^worktree /{print $2}'); do
   br=$(git -C "$wt" branch --show-current)
   dirty=$(git -C "$wt" status --porcelain | wc -l)

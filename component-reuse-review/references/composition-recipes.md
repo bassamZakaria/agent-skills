@@ -56,7 +56,7 @@ export const ListSectionForm = <TForm extends FieldValues>({kind, name, emptyVal
     <SectionEditorShell onSubmit={onSubmit} isLoading={isLoading} titleAction={<ClearAllButton onClear={() => reset(emptyValues)} />}>
       <InternalNameField value={config.internalName} />
       {children}
-      <SectionListField control={control} name={name} title={capitalize(config.nounPlural)} max={config.max} min={config.min} AddModal={config.AddModal} hiddenItemMessage={<HiddenItemMessage noun={config.noun} />} />
+      <ListField control={control} name={name} title={capitalize(config.nounPlural)} max={config.max} min={config.min} AddModal={config.AddModal} hiddenItemMessage={<HiddenItemMessage noun={config.noun} />} />
     </SectionEditorShell>
   );
 };
@@ -66,9 +66,9 @@ Each variant shrinks to its differences:
 
 ```tsx
 export const CategoriesForm = (props: FormProps) => (
-  <ListSectionForm kind={ListSectionKind.CATEGORY} name="items" emptyValues={emptyCardCarouselForm()} {...props}>
-    <BilingualTextFields enName="titleEn" arName="titleAr" />
-    <BilingualTextFields enName="texts.subtitle.en" arName="texts.subtitle.ar" />
+  <ListSectionForm kind={ListSectionKind.CATEGORY} name="items" emptyValues={emptyListSectionForm()} {...props}>
+    <TextField name="title" />
+    <TextField name="subtitle" />
   </ListSectionForm>
 );
 ```
@@ -140,7 +140,7 @@ AddModal={AddArticleModal as unknown as ComponentType<ModalProps>}
 Give the shared component the item type and the cast goes away:
 
 ```tsx
-interface SectionListFieldProps<TForm extends FieldValues, TItem> {
+interface ListFieldProps<TForm extends FieldValues, TItem> {
   AddModal: ComponentType<ModalProps<TItem[]>>;
   getItemTitle: (item: TItem) => string;
 }

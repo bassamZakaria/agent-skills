@@ -116,10 +116,10 @@ def run_jscpd(scan_roots, extra_flags):
             *extra_flags,
             *scan_roots,
         ]
-        subprocess.run(cmd, capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, text=True)
         report = os.path.join(out_dir, "jscpd-report.json")
-        if not os.path.exists(report):
-            return []
+        if result.returncode != 0 or not os.path.exists(report):
+            raise RuntimeError(f"jscpd failed (exit {result.returncode}): {result.stderr.strip()[-500:]}")
         with open(report) as handle:
             return json.load(handle).get("duplicates", [])
     finally:

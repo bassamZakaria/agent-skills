@@ -21,6 +21,8 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+[ -n "$TARGET" ] || { echo "error: --target needs a directory" >&2; exit 1; }
+
 if [ ${#SKILLS[@]} -eq 0 ]; then
   for d in "$REPO"/*/SKILL.md; do SKILLS+=("$(basename "$(dirname "$d")")"); done
 fi

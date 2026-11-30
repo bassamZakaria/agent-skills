@@ -136,10 +136,10 @@ design system, not gospel to paste verbatim.
 bundled check; if any are missing, **show the user its output (it includes the install command) and
 don't silently proceed without them**:
 
-Run it from this skill's directory (paths below are relative to it):
+Run it from the project root:
 
 ```bash
-bash scripts/check-skills.sh vercel-react-best-practices vercel-composition-patterns vercel-react-view-transitions web-design-guidelines vercel-optimize
+bash <this skill's directory>/scripts/check-skills.sh vercel-react-best-practices vercel-composition-patterns vercel-react-view-transitions web-design-guidelines vercel-optimize
 ```
 
 | Skill | Invoke when (step) |

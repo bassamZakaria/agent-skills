@@ -43,10 +43,10 @@ review covers both.
 `frontend-dev` is required — run the bundled check and, if it's missing, **show the user its output
 (it includes the install command) and stop** rather than half-running:
 
-Run it from this skill's directory:
+Run it from the project root:
 
 ```bash
-bash scripts/check-skills.sh frontend-dev
+bash <this skill's directory>/scripts/check-skills.sh frontend-dev
 ```
 
 `frontend-dev` installs from this repo (`./install.sh frontend-dev`) and runs its own check for the
@@ -80,7 +80,7 @@ Get the PR's UI running and look at it, the same way the `frontend-dev` skill ve
   -Fn`) so you're sure you're looking at *this* branch.
 - **Screenshot every changed screen** at **desktop (~1440)**, **mobile (~390)**, and — for any
   app with an RTL locale — its **RTL** route (e.g. `/ar/…`). Use the bundled
-  [scripts/screenshot.mjs](scripts/screenshot.mjs); the shared MCP browser is often locked, so it
+  `frontend-dev`'s [scripts/screenshot.mjs](../frontend-dev/scripts/screenshot.mjs); the shared MCP browser is often locked, so it
   drives its own headless Playwright. Read each PNG back and compare to the matching Figma frame
   *and* the story's criteria. Check **both** breakpoints — the defect is almost always on the one
   nobody opened.
@@ -130,5 +130,5 @@ say so plainly and show the desktop + mobile + RTL captures as evidence.
   posting.
 - **`frontend-dev`** — the build-side counterpart; its `references/browser-verification.md` is the
   full live-verification playbook this skill applies to a PR.
-- [scripts/screenshot.mjs](scripts/screenshot.mjs) — multi-breakpoint + RTL screenshotter
+- `frontend-dev`'s [scripts/screenshot.mjs](../frontend-dev/scripts/screenshot.mjs) — multi-breakpoint + RTL screenshotter
   (`node screenshot.mjs <url> [--widths 1440,390]`).
