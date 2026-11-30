@@ -203,11 +203,11 @@ async function makeContext(cfg) {
   context.on('response', (res) => {
     const req = res.request();
     if (!req.isNavigationRequest() || req.serviceWorker()) return;
-    // frame() throws for popups opened before their page exists; their own goto checks still apply.
-    let frame;
-    try { frame = res.frame(); } catch { return; }
+    // frame() throws only on a popup's first navigation, which is always a main frame.
+    let frame = null;
+    try { frame = res.frame(); } catch { /* popup main frame */ }
     const url = new URL(res.url());
-    if (frame !== frame.page()?.mainFrame() || url.origin !== cfg.origin) return;
+    if ((frame && frame !== frame.page()?.mainFrame()) || url.origin !== cfg.origin) return;
     if (isBlock(res.status(), url.pathname)) blockedBy ??= `${res.status()} on ${url.pathname}`;
   });
 
