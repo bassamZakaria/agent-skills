@@ -17,6 +17,7 @@ They follow the [Agent Skills specification](https://agentskills.io/specificatio
 | [`pr`](./pr/) | Writes PR descriptions that are fast to review: a summary with a visual of the change, the evidence it works, and the merge dangers. |
 | [`updating-stacked-prs`](./updating-stacked-prs/) | Cascades updates from the root base branch down a chain of stacked PRs, in order. |
 | [`site-feature-audit`](./site-feature-audit/) | Crawls a live web app as a state machine (every route, control, modal, form and API call) and turns the findings into a feature spec, an API inventory and a rebuild backlog. Read-only by default; stops when the target refuses automation. |
+| [`linkedin-hiring-posts`](./linkedin-hiring-posts/) | Finds jobs announced in LinkedIn posts ("we're hiring, send your CV"), which job boards and web search miss. Runs LinkedIn's post search in your signed-in Chrome, read-only, and returns a table of company, role, location, how to apply and fit. |
 | [`cleaning-worktrees`](./cleaning-worktrees/) | Removes git worktrees safely: before any is deleted, its branch must be committed, pushed and have a (draft) PR. Then it deletes local branches whose PRs are merged or closed. |
 
 ## Stakeholder agents and persona packs
@@ -57,6 +58,7 @@ With symlinks, a `git pull` updates the installed skills.
 - `frontend-dev` and `frontend-review` use a Figma MCP server when one is connected. They also read
   the story from a tracker MCP server (Jira, Linear, GitHub), or ask you to paste it.
 - `cleaning-worktrees`, `updating-stacked-prs` and `frontend-review` use an authenticated `gh` CLI.
+- `linkedin-hiring-posts` needs a browser signed in to LinkedIn (browser-use MCP, Claude in Chrome or `--chrome`).
 - `site-feature-audit` runs a Node + Playwright crawler (`scripts/package.json`).
 - `component-reuse-review` runs `jscpd` via `npx` and needs Python 3.
 
